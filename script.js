@@ -177,6 +177,7 @@ const timetableSubject = document.getElementById("timetableSubject");
 const timetableTopic = document.getElementById("timetableTopic");
 const timetableStartTime = document.getElementById("timetableStartTime");
 const timetableEndTime = document.getElementById("timetableEndTime");
+const timetableBreakAfter = document.getElementById("timetableBreakAfter");
 const timetableDateHeading = document.getElementById("timetableDateHeading");
 const timetableSessionsList = document.getElementById("timetableSessionsList");
 const timetableFormMessage = document.getElementById("timetableFormMessage");
@@ -1209,6 +1210,13 @@ function updateAchievements() {
     const xp = completedTasks * 20 + Math.floor(totalSeconds / 60);
     const level = Math.floor(xp / 100) + 1;
     const xpInLevel = xp % 100;
+    const profileCurrentStreak = document.getElementById("profileCurrentStreak");
+    const profileBestStreak = document.getElementById("profileBestStreak");
+    const profileTotalXP = document.getElementById("profileTotalXP");
+    if (profileCurrentStreak) profileCurrentStreak.textContent = currentStreak;
+    if (profileBestStreak) profileBestStreak.textContent = bestStreak;
+    if (profileTotalXP) profileTotalXP.textContent = xp;
+
  
     const currentStreakElement = document.getElementById("currentStreak");
     const bestStreakElement = document.getElementById("bestStreak");
@@ -1393,6 +1401,11 @@ const editStudentNameButton = document.getElementById("editStudentNameButton");
 const cancelStudentNameButton = document.getElementById("cancelStudentNameButton");
  
 function updateStudentGreeting() {
+    const profileNameDisplay = document.getElementById("profileNameDisplay");
+    const profileAvatar = document.getElementById("profileAvatar");
+    if (profileNameDisplay) profileNameDisplay.textContent = studentName || "Student";
+    if (profileAvatar) profileAvatar.textContent = (studentName || "S").trim().charAt(0).toUpperCase();
+
     if (welcomeGreeting) {
         welcomeGreeting.textContent = studentName
             ? `Welcome, ${studentName}! Ready to make progress today?`
@@ -1544,6 +1557,7 @@ function renderTimetable() {
         empty.className = "timetable-empty-state";
         empty.textContent = "No study sessions planned for this day yet. Add one using the form above.";
         timetableSessionsList.appendChild(empty);
+        if (typeof updateStudyCompanion === "function") updateStudyCompanion();
         return;
     }
  
@@ -1563,6 +1577,12 @@ function renderTimetable() {
         const topic = document.createElement("p");
         topic.textContent = session.topic || "General study";
         info.append(title, topic);
+        if (Number(session.breakAfterMinutes) > 0) {
+            const breakInfo = document.createElement("small");
+            breakInfo.className = "timetable-break-note";
+            breakInfo.textContent = `☕ ${session.breakAfterMinutes}-minute break after this session`;
+            info.appendChild(breakInfo);
+        }
  
         const actions = document.createElement("div");
         actions.className = "timetable-session-actions";
@@ -1593,6 +1613,7 @@ function renderTimetable() {
         card.append(time, info, actions);
         timetableSessionsList.appendChild(card);
     });
+    if (typeof updateStudyCompanion === "function") updateStudyCompanion();
 }
  
 function moveTimetableDate(days) {
@@ -1636,6 +1657,7 @@ if (timetableForm) {
             topic,
             startTime,
             endTime,
+            breakAfterMinutes: timetableBreakAfter ? Number(timetableBreakAfter.value) || 0 : 10,
             completed: false,
             completedAt: null,
             createdAt: todayKey()
@@ -1895,6 +1917,490 @@ if (calendarNextMonthButton) {
    START APPLICATION
 ========================================== */
  
+/* ==========================================
+   STUDY COMPANION PET + LIVE SESSION COUNTDOWN
+========================================== */
+const PET_STORAGE_KEY = "studyTrackerFavoritePet";
+const PETS = {
+ panda:{emoji:"🐼",name:"Panda",image:"assets/pets/panda.png"},
+ cat:{emoji:"🐱",name:"Kitty",image:"assets/pets/cat.png"},
+ dog:{emoji:"🐶",name:"Doggo",image:"assets/pets/dog.png"},
+ fox:{emoji:"🦊",name:"Fox",image:"assets/pets/fox.png"},
+ rabbit:{emoji:"🐰",name:"Bunny",image:"assets/pets/rabbit.png"},
+ bear:{emoji:"🐻",name:"Bear",image:"assets/pets/bear.png"},
+ penguin:{emoji:"🐧",name:"Penguin",image:"assets/pets/penguin.png"},
+ frog:{emoji:"🐸",name:"Froggy",image:"assets/pets/frog.png"},
+ koala:{emoji:"🐨",name:"Koala",image:"assets/pets/koala.png"},
+ unicorn:{emoji:"🦄",name:"Unicorn",image:"assets/pets/unicorn.png"}
+};
+let favoritePetId = readStorage(PET_STORAGE_KEY, "panda");
+if (!PETS[favoritePetId]) favoritePetId = "panda";
+let companionLastState = "";
+let companionTimer = null;
+
+function formatCountdown(seconds) {
+    const safe = Math.max(0, Math.floor(seconds));
+    const hours = Math.floor(safe / 3600);
+    const minutes = Math.floor((safe % 3600) / 60);
+    const secs = safe % 60;
+    return hours > 0 ? `${String(hours).padStart(2,"0")}:${String(minutes).padStart(2,"0")}:${String(secs).padStart(2,"0")}` : `${String(minutes).padStart(2,"0")}:${String(secs).padStart(2,"0")}`;
+}
+
+function showPetToast(message) {
+    const toast = document.getElementById("petToast");
+    const petImage = document.getElementById("petToastImage");
+    const text = document.getElementById("petToastMessage");
+    if (!toast || !text) return;
+    if (petImage) petImage.src = PETS[favoritePetId].image;
+    text.textContent = message;
+    toast.hidden = false;
+    toast.classList.remove("pet-toast-show");
+    requestAnimationFrame(() => toast.classList.add("pet-toast-show"));
+    window.clearTimeout(showPetToast.timeout);
+    showPetToast.timeout = window.setTimeout(() => { toast.hidden = true; }, 6500);
+}
+
+function renderPetSelection() {
+    const grid = document.getElementById("petChoiceGrid");
+    const switcherImage = document.getElementById("petSwitcherImage");
+    const character = document.getElementById("walkerCharacter");
+    const pet = PETS[favoritePetId] || PETS.panda;
+
+    if (switcherImage) {
+        switcherImage.onerror = function () {
+            this.onerror = null;
+            this.src = "assets/pets/panda.png";
+        };
+        switcherImage.src = pet.image;
+    }
+    if (character) {
+        character.onerror = function () {
+            this.onerror = null;
+            this.src = "assets/pets/panda.png";
+        };
+        character.src = pet.image;
+    }
+
+    if (!grid) return;
+    grid.querySelectorAll("[data-pet-id]").forEach(button => {
+        const selected = button.dataset.petId === favoritePetId;
+        button.classList.toggle("active", selected);
+        button.setAttribute("aria-pressed", String(selected));
+    });
+}
+
+function choosePet(id) {
+    if (!PETS[id]) return;
+    favoritePetId = id;
+    saveStorage(PET_STORAGE_KEY, favoritePetId);
+    renderPetSelection();
+    const popover = document.getElementById("petPickerPopover");
+    const switcher = document.getElementById("petSwitcherButton");
+    if (popover) popover.hidden = true;
+    if (switcher) switcher.setAttribute("aria-expanded", "false");
+    petSay(`Yay! I'm ${PETS[id].name}! Let's study together! 👋`);
+    showPetToast(`${PETS[id].name} is your new study buddy. Let's do this!`);
+}
+
+const petSwitcherButton = document.getElementById("petSwitcherButton");
+const petPickerPopover = document.getElementById("petPickerPopover");
+const petPickerClose = document.getElementById("petPickerClose");
+const petChoiceGrid = document.getElementById("petChoiceGrid");
+
+function positionPetPicker() {
+    if (!petSwitcherButton || !petPickerPopover || petPickerPopover.hidden) return;
+
+    const anchor = petSwitcherButton.getBoundingClientRect();
+    const margin = 14;
+    const width = Math.min(430, window.innerWidth - margin * 2);
+    const maxHeight = Math.min(520, window.innerHeight - margin * 2);
+
+    petPickerPopover.style.position = "fixed";
+    petPickerPopover.style.width = width + "px";
+    petPickerPopover.style.maxWidth = width + "px";
+    petPickerPopover.style.maxHeight = maxHeight + "px";
+    petPickerPopover.style.overflowY = "auto";
+    petPickerPopover.style.zIndex = "2147483000";
+
+    // Temporarily make it measurable before placing it.
+    const panelHeight = Math.min(petPickerPopover.scrollHeight || 360, maxHeight);
+    let top = anchor.bottom + 12;
+    if (top + panelHeight > window.innerHeight - margin) {
+        top = anchor.top - panelHeight - 12;
+    }
+    top = Math.max(margin, Math.min(top, window.innerHeight - panelHeight - margin));
+
+    let left = anchor.right - width;
+    left = Math.max(margin, Math.min(left, window.innerWidth - width - margin));
+
+    petPickerPopover.style.top = top + "px";
+    petPickerPopover.style.left = left + "px";
+    petPickerPopover.style.right = "auto";
+}
+
+function openPetPicker() {
+    if (!petSwitcherButton || !petPickerPopover) return;
+    petPickerPopover.hidden = false;
+    petPickerPopover.classList.add("pet-picker-open");
+    petSwitcherButton.setAttribute("aria-expanded", "true");
+    positionPetPicker();
+    petSay("Choose who you'd like to study with! 🐾");
+}
+
+function closePetPicker() {
+    if (!petPickerPopover || !petSwitcherButton) return;
+    petPickerPopover.hidden = true;
+    petPickerPopover.classList.remove("pet-picker-open");
+    petSwitcherButton.setAttribute("aria-expanded", "false");
+}
+
+if (petPickerPopover && petPickerPopover.parentElement !== document.body) {
+    document.body.appendChild(petPickerPopover);
+}
+
+// Capture click at document level so other page handlers cannot prevent the selector opening.
+if (petSwitcherButton && petPickerPopover) {
+    petSwitcherButton.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (petPickerPopover.hidden) openPetPicker();
+        else closePetPicker();
+    });
+
+    petSwitcherButton.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openPetPicker();
+        }
+    });
+
+    petPickerPopover.addEventListener("click", event => event.stopPropagation());
+
+    document.addEventListener("click", function (event) {
+        if (!event.target.closest("#petPickerPopover") &&
+            !event.target.closest("#petSwitcherButton")) {
+            closePetPicker();
+        }
+    });
+
+    window.addEventListener("resize", positionPetPicker);
+    window.addEventListener("scroll", positionPetPicker, true);
+}
+
+if (petChoiceGrid) {
+    petChoiceGrid.addEventListener("click", function (event) {
+        const button = event.target.closest("[data-pet-id]");
+        if (!button) return;
+        choosePet(button.dataset.petId);
+    });
+}
+
+if (petPickerClose) {
+    petPickerClose.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        closePetPicker();
+    });
+}
+
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") closePetPicker();
+});
+
+function updateStudyCompanion() {
+    const headline = document.getElementById("companionHeadline");
+    const detail = document.getElementById("companionDetail");
+    const status = document.getElementById("companionStatus");
+    const countdown = document.getElementById("companionCountdown");
+    const countdownLabel = document.getElementById("companionCountdownLabel");
+    const orb = document.getElementById("companionPetOrb");
+    if (!headline || !detail || !countdown) return;
+    const pet = PETS[favoritePetId] || PETS.panda;
+    if (orb) orb.textContent = pet.emoji;
+    const now = new Date();
+    const sessions = getTimetableSessionsForDate(todayKey(now));
+    const nowSeconds = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+    const nowMinutes = Math.floor(nowSeconds / 60);
+    let state = "idle", target = null, remaining = 0;
+    const current = sessions.find(s => !s.completed && nowMinutes >= timeToMinutes(s.startTime) && nowMinutes < timeToMinutes(s.endTime));
+    if (current) {
+        state = "studying"; target = current;
+        remaining = timeToMinutes(current.endTime) * 60 - nowSeconds;
+    } else {
+        const previous = [...sessions].reverse().find(s => nowMinutes >= timeToMinutes(s.endTime));
+        const next = sessions.find(s => !s.completed && timeToMinutes(s.startTime) > nowMinutes);
+        if (previous && Number(previous.breakAfterMinutes) > 0) {
+            const breakStart = timeToMinutes(previous.endTime) * 60;
+            const breakEnd = breakStart + Number(previous.breakAfterMinutes) * 60;
+            const nextStart = next ? timeToMinutes(next.startTime) * 60 : Infinity;
+            const actualBreakEnd = Math.min(breakEnd, nextStart);
+            if (nowSeconds >= breakStart && nowSeconds < actualBreakEnd) {
+                state = "break"; target = next; remaining = actualBreakEnd - nowSeconds;
+            }
+        }
+        if (state === "idle" && next) {
+            state = "upcoming"; target = next;
+            remaining = timeToMinutes(next.startTime) * 60 - nowSeconds;
+        }
+    }
+    if (state === "studying") {
+        status.textContent = "FOCUS TIME";
+        headline.textContent = `Now studying ${target.subject}`;
+        const nextSubject = sessions.find(session => timeToMinutes(session.startTime) >= timeToMinutes(target.endTime) && !session.completed);
+        detail.textContent = `${target.topic || "Study session"} · Ends at ${target.endTime}${nextSubject ? ` · Up next: ${nextSubject.subject}` : ""}`;
+        countdownLabel.textContent = "SESSION LEFT";
+        countdown.textContent = formatCountdown(remaining);
+    } else if (state === "break") {
+        status.textContent = "BREAK TIME";
+        headline.textContent = "Relax, you've earned a break!";
+        detail.textContent = target ? `Next up: ${target.subject}. Stretch, hydrate and recharge.` : "Take a breath and recharge.";
+        countdownLabel.textContent = "BREAK LEFT";
+        countdown.textContent = formatCountdown(remaining);
+    } else if (state === "upcoming") {
+        status.textContent = "COMING UP NEXT";
+        headline.textContent = `Next: ${target.subject}`;
+        detail.textContent = `${target.topic || "Study session"} · Starts at ${target.startTime}`;
+        countdownLabel.textContent = "STARTS IN";
+        countdown.textContent = formatCountdown(remaining);
+    } else {
+        status.textContent = "YOUR STUDY BUDDY";
+        headline.textContent = sessions.length ? "You've finished today's planned sessions!" : "Ready when you are!";
+        detail.textContent = sessions.length ? "Amazing effort. Your pet is proud of you." : "Add sessions to your timetable and I'll guide you.";
+        countdownLabel.textContent = "UP NEXT";
+        countdown.textContent = "--:--";
+    }
+    updatePetAnimation(state, target);
+    if (state !== companionLastState) {
+        if (state === "studying") showPetToast(`Time to focus on ${target.subject}! You've got this!`);
+        if (state === "break") showPetToast("Break time! Rest your eyes and drink some water.");
+        if (state === "upcoming") showPetToast(`Get ready! ${target.subject} starts soon.`);
+        companionLastState = state;
+    }
+}
+
+/* ==========================================
+   ANIMATED STUDY BUDDY — WALK, WAVE & EXPRESSIONS
+========================================== */
+let petSpeechTimeout = null;
+let lastPetSpeechAt = 0;
+let lastPetMood = "";
+
+function ensureAnimatedPet() {
+    const stage = document.getElementById("studyCompanion");
+    if (!stage) return null;
+
+    let walker = document.getElementById("companionWalker");
+    if (!walker) {
+        walker = document.createElement("button");
+        walker.type = "button";
+        walker.id = "companionWalker";
+        walker.className = "companion-walker";
+        walker.setAttribute("aria-label", "Say hello to your study buddy");
+        walker.innerHTML = `
+            <span class="walker-shadow" aria-hidden="true"></span>
+            <img class="walker-character" id="walkerCharacter" src="assets/pets/panda.png" alt="" aria-hidden="true"/>
+            <span class="walker-feet" aria-hidden="true"><i></i><i></i></span>
+        `;
+        stage.appendChild(walker);
+
+        walker.addEventListener("click", function (event) {
+            event.stopPropagation();
+            petSay("Hi there! I'm cheering for you! 💜");
+            walker.classList.remove("walker-wave");
+            void walker.offsetWidth;
+            walker.classList.add("walker-wave");
+        });
+    }
+
+    // Keep the speech bubble attached to the stage, not to the moving character.
+    // This prevents the message from travelling with or appearing mirrored by the pet.
+    let speech = document.getElementById("companionSpeech");
+    if (!speech) {
+        speech = document.createElement("span");
+        speech.id = "companionSpeech";
+        speech.className = "companion-speech";
+        speech.setAttribute("aria-live", "polite");
+        speech.textContent = "Hi! Let's do this!";
+    }
+    if (speech.parentElement !== stage) {
+        stage.appendChild(speech);
+    }
+
+    return walker;
+}
+
+function positionPetSpeech() {
+    const stage = document.getElementById("studyCompanion");
+    const walker = document.getElementById("companionWalker");
+    const speech = document.getElementById("companionSpeech");
+    if (!stage || !walker || !speech) return;
+
+    const stageWidth = stage.clientWidth;
+    const stageHeight = stage.clientHeight;
+    const walkerLeft = walker.offsetLeft;
+    const walkerTop = walker.offsetTop;
+    const speechWidth = Math.min(220, Math.max(145, speech.offsetWidth || 180));
+    const speechHeight = speech.offsetHeight || 48;
+
+    // Keep the bubble beside the pet and above its head, not over its face.
+    let left = walkerLeft + walker.offsetWidth + 8;
+    if (left + speechWidth > stageWidth - 8) {
+        left = walkerLeft - speechWidth - 8;
+    }
+    left = Math.max(8, Math.min(left, stageWidth - speechWidth - 8));
+
+    let top = walkerTop - speechHeight - 9;
+    if (top < 8) top = Math.min(stageHeight - speechHeight - 8, walkerTop + 4);
+
+    speech.style.left = left + "px";
+    speech.style.right = "auto";
+    speech.style.top = top + "px";
+    speech.style.bottom = "auto";
+}
+
+function petSay(message) {
+    const walker = ensureAnimatedPet();
+    const speech = document.getElementById("companionSpeech");
+    if (!speech || !walker) return;
+
+    speech.textContent = message;
+    speech.classList.remove("speech-pop");
+    walker.classList.remove("walker-talking");
+    speech.hidden = false;
+    speech.style.display = "block";
+    void speech.offsetWidth;
+    positionPetSpeech();
+    speech.classList.add("speech-pop");
+    walker.classList.add("walker-talking");
+
+    window.clearTimeout(petSpeechTimeout);
+    petSpeechTimeout = window.setTimeout(() => {
+        speech.classList.remove("speech-pop");
+        walker.classList.remove("walker-talking");
+    }, 4200);
+}
+
+
+/* Reliable JavaScript-driven walking.
+   This moves the whole pet across the floor even when CSS animations
+   are disabled by browser/OS reduced-motion settings. */
+let studyBuddyWalkFrame = null;
+let studyBuddyWalkLastTime = 0;
+let studyBuddyWalkX = 0.06;
+let studyBuddyWalkDirection = 1;
+
+function runStudyBuddyWalk(timestamp) {
+    const stage = document.getElementById("studyCompanion");
+    const walker = document.getElementById("companionWalker");
+
+    if (stage && walker) {
+        const stageWidth = stage.clientWidth;
+        const walkerWidth = walker.offsetWidth || 96;
+        const minX = 8;
+        const maxX = Math.max(minX, stageWidth - walkerWidth - 10);
+
+        if (studyBuddyWalkLastTime) {
+            const elapsed = Math.min(48, timestamp - studyBuddyWalkLastTime);
+            const speed = 58; // pixels per second; visibly crosses the buddy panel
+            let nextX = walker.offsetLeft + studyBuddyWalkDirection * speed * elapsed / 1000;
+
+            if (nextX >= maxX) {
+                nextX = maxX;
+                studyBuddyWalkDirection = -1;
+            } else if (nextX <= minX) {
+                nextX = minX;
+                studyBuddyWalkDirection = 1;
+            }
+
+            walker.style.setProperty("left", nextX + "px", "important");
+            walker.style.setProperty("right", "auto", "important");
+            walker.style.setProperty("bottom", "0px", "important");
+            walker.style.setProperty("top", "auto", "important");
+
+            // Keep the speech bubble travelling alongside the pet.
+            const speech = document.getElementById("companionSpeech");
+            if (speech && speech.classList.contains("speech-pop")) {
+                positionPetSpeech();
+            }
+        } else {
+            walker.style.setProperty("left", Math.max(minX, Math.round(stageWidth * studyBuddyWalkX)) + "px", "important");
+            walker.style.setProperty("right", "auto", "important");
+            walker.style.setProperty("bottom", "0px", "important");
+            walker.style.setProperty("top", "auto", "important");
+        }
+        studyBuddyWalkLastTime = timestamp;
+    }
+
+    studyBuddyWalkFrame = window.requestAnimationFrame(runStudyBuddyWalk);
+}
+
+function startStudyBuddyWalk() {
+    if (studyBuddyWalkFrame !== null) {
+        window.cancelAnimationFrame(studyBuddyWalkFrame);
+    }
+    studyBuddyWalkLastTime = 0;
+    studyBuddyWalkFrame = window.requestAnimationFrame(runStudyBuddyWalk);
+}
+
+window.addEventListener("resize", function () {
+    const speech = document.getElementById("companionSpeech");
+    if (speech && speech.classList.contains("speech-pop")) positionPetSpeech();
+});
+
+function updatePetAnimation(state, target) {
+    const walker = ensureAnimatedPet();
+    if (!walker) return;
+
+    const character = document.getElementById("walkerCharacter");
+    const pet = PETS[favoritePetId] || PETS.panda;
+    if (character) character.src = pet.image;
+
+    walker.dataset.mood = state;
+    walker.classList.toggle("walker-studying", state === "studying");
+    walker.classList.toggle("walker-break", state === "break");
+    walker.classList.toggle("walker-excited", state === "upcoming");
+
+    const now = Date.now();
+    if (state !== lastPetMood) {
+        lastPetMood = state;
+        if (state === "studying") petSay(`You can do it! ${target ? target.subject : "Time to focus"}! ✨`);
+        else if (state === "break") petSay("Yay, break time! Let's relax. ☁️");
+        else if (state === "upcoming") petSay(`Ready? ${target ? target.subject : "Your next session"} is coming! 👋`);
+        else petSay("Hi! I'm happy you're here! 💜");
+        lastPetSpeechAt = now;
+    } else if (now - lastPetSpeechAt > 26000) {
+        const idleLines = ["You're doing great!", "One step at a time!", "I believe in you!", "Let's make today count! ✨"];
+        const line = idleLines[Math.floor(Math.random() * idleLines.length)];
+        petSay(line);
+        lastPetSpeechAt = now;
+    }
+}
+
+document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") {
+        const walker = document.getElementById("companionWalker");
+        if (walker) walker.classList.add("walker-goodbye");
+    } else {
+        const walker = document.getElementById("companionWalker");
+        if (walker) walker.classList.remove("walker-goodbye");
+        petSay("Welcome back! I missed you! 👋");
+    }
+});
+
+renderPetSelection();
+ensureAnimatedPet();
+startStudyBuddyWalk();
+updateStudyCompanion();
+window.setTimeout(() => {
+    if (typeof petSay === "function") petSay("Hi! I'm your study buddy. Let's make today amazing! 👋");
+    const walker = document.getElementById("companionWalker");
+    if (walker) {
+        walker.classList.add("walker-wave");
+        window.setTimeout(() => walker.classList.remove("walker-wave"), 1900);
+    }
+}, 700);
+companionTimer = setInterval(updateStudyCompanion, 1000);
+
 function initializeApp() {
     updateStudentGreeting();
     populateSubjectDropdowns();
@@ -2083,9 +2589,9 @@ function applyStudyTheme(theme) {
 }
  
 if (themeSelector) {
-    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "light";
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
  
-    applyStudyTheme(savedTheme);
+    applyStudyTheme(savedTheme === "lavender" ? "lavender" : "dark");
  
     themeSelector.addEventListener("change", function () {
         applyStudyTheme(themeSelector.value);
@@ -2289,6 +2795,7 @@ if (openSettingsButton && closeSettingsButton && settingsPanel && mainContainer)
                     topic: session.topic,
                     startTime: session.startTime,
                     endTime: session.endTime,
+                    breakAfterMinutes: Number(session.breakAfter) || 0,
                     completed: false,
                     completedAt: null,
                     createdAt: dateKey

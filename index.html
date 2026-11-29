@@ -1,596 +1,747 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Study Task Tracker</title>
-    <link rel="stylesheet" href="style.css">
-    <meta name="theme-color" content="#4f46e5">
-    <meta name="description" content="Plan study tasks, focus sessions, and deadlines in your personal Study Tracker.">
-    <link rel="manifest" href="manifest.json">
-    <link rel="icon" href="icons/study-icon-192.png" type="image/png">
-</head>
- 
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>StudySpace | Your Study Companion</title>
+
+<meta content="#6d5ce8" name="theme-color"/>
+<meta content="Plan study tasks, focus sessions, and deadlines in your personal Study Tracker." name="description"/>
+<link href="manifest.json" rel="manifest"/>
+<link href="icons/study-icon-192.png" rel="icon" type="image/png"/>
+<link href="style.css" rel="stylesheet"/></head>
 <body>
-    <div class="container">
- 
-        <header>
-            <h1>Study Task Tracker</h1>
-            <p id="welcomeGreeting">Plan your work. Focus on your goals.</p>
-            <button type="button" id="editStudentNameButton" class="edit-student-name-button">
-                Set Your Name
-            </button>
-        </header>
- 
-        <!-- Study Dashboard -->
-        <section class="dashboard-section">
-            <div class="dashboard-heading">
-                <div>
-                    <h2>Today's Study Dashboard</h2>
-                    <p class="dashboard-subtitle">A small step every day adds up.</p>
-                </div>
- 
-                <div class="goal-control">
-                    <label for="dailyGoal">Daily goal (minutes)</label>
-                    <input type="number" id="dailyGoal" min="1" max="1440" value="120">
-                    <button type="button" id="saveGoalButton">Set Goal</button>
-                </div>
-            </div>
- 
-            <div class="dashboard-cards">
-                <article class="stat-card">
-                    <span class="stat-icon">🎯</span>
-                    <p>Daily goal</p>
-                    <h3 id="goalDisplay">120 min</h3>
-                </article>
- 
-                <article class="stat-card">
-                    <span class="stat-icon">⏱️</span>
-                    <p>Focused today</p>
-                    <h3 id="focusTimeDisplay">0 min</h3>
-                </article>
- 
-                <article class="stat-card">
-                    <span class="stat-icon">✅</span>
-                    <p>Tasks completed</p>
-                    <h3 id="dashboardCompleted">0 / 0</h3>
-                </article>
- 
-                <article class="stat-card">
-                    <span class="stat-icon">📌</span>
-                    <p>Tasks pending</p>
-                    <h3 id="dashboardPending">0</h3>
-                </article>
-            </div>
- 
-            <div class="goal-progress">
-                <div class="progress-labels">
-                    <span>Daily focus progress</span>
-                    <strong id="goalProgressText">0%</strong>
-                </div>
- 
-                <div class="progress-track" role="progressbar"
-                     aria-label="Daily study goal progress"
-                     aria-valuemin="0" aria-valuemax="100"
-                     aria-valuenow="0" id="goalProgressBar">
-                    <div id="goalProgressFill"></div>
-                </div>
- 
-                <p id="goalMessage">Start a focus session to make progress toward your goal.</p>
-            </div>
-        </section>
- 
-        <!-- Daily Study Timetable -->
-        <section class="timetable-section" id="dailyTimetableSection">
-            <div class="timetable-heading">
-                <div>
-                    <h2>🗓️ Daily Study Timetable</h2>
-                    <p>Plan your study sessions and keep track of what you finish.</p>
-                </div>
-                <div class="timetable-date-navigation">
-                    <button type="button" id="timetablePreviousDay" aria-label="Previous day">&#8592;</button>
-                    <button type="button" id="timetableTodayButton">Today</button>
-                    <button type="button" id="timetableNextDay" aria-label="Next day">&#8594;</button>
-                </div>
-            </div>
- 
-            <h3 id="timetableDateHeading">Today's Plan</h3>
-            <div class="timetable-summary-cards">
-                <article class="timetable-summary-card">
-                    <span>📚</span><p>Planned sessions</p><strong id="timetableSessionCount">0</strong>
-                </article>
-                <article class="timetable-summary-card">
-                    <span>⏱️</span><p>Planned study time</p><strong id="timetablePlannedTime">0 min</strong>
-                </article>
-                <article class="timetable-summary-card">
-                    <span>✅</span><p>Completed sessions</p><strong id="timetableCompletedCount">0 / 0</strong>
-                </article>
-            </div>
- 
-            <form id="timetableForm" class="timetable-form">
-                <div class="timetable-form-heading">
-                    <h3>Add a study session</h3>
-                    <p>Choose a subject, time, and optional topic.</p>
-                </div>
-                <div class="timetable-form-grid">
-                    <div class="timetable-field timetable-field-wide">
-                        <label for="timetableSubject">Subject</label>
-                        <select id="timetableSubject" required></select>
-                    </div>
-                    <div class="timetable-field timetable-field-wide">
-                        <label for="timetableTopic">Topic / task (optional)</label>
-                        <input type="text" id="timetableTopic" maxlength="100" placeholder="e.g. Binary Search practice">
-                    </div>
-                    <div class="timetable-field">
-                        <label for="timetableStartTime">Start time</label>
-                        <input type="time" id="timetableStartTime" value="09:00" required>
-                    </div>
-                    <div class="timetable-field">
-                        <label for="timetableEndTime">End time</label>
-                        <input type="time" id="timetableEndTime" value="10:00" required>
-                    </div>
-                </div>
-                <button type="submit" class="timetable-add-button">+ Add to timetable</button>
-                <p id="timetableFormMessage" class="timetable-form-message" aria-live="polite"></p>
-            </form>
- 
-            <div class="timetable-sessions-heading">
-                <h3 id="timetableSessionsTitle">Your sessions</h3>
-                <span id="timetableCompletionNote">Tick a session when you finish it.</span>
-            </div>
-            <div id="timetableSessionsList" class="timetable-sessions-list">
-                <p class="timetable-empty-state">No study sessions planned for this day yet.</p>
-            </div>
-        </section>
- 
-        <!-- Study Achievements -->
-        <section class="achievements-section">
-            <div class="achievements-heading">
-                <div>
-                    <h2>🏆 Study Achievements</h2>
-                    <p class="achievements-subtitle">
+<div class="container">
+<header class="app-hero">
+<div class="app-hero-copy">
+<h1>Study Task Tracker</h1>
+<p id="welcomeGreeting">Plan your work. Focus on your goals.</p>
+</div>
+<div class="study-companion" id="studyCompanion" aria-live="polite">
+  <div class="companion-main">
+    <span class="companion-kicker" id="companionStatus">YOUR STUDY BUDDY</span>
+    <strong id="companionHeadline">Ready when you are!</strong>
+    <span id="companionDetail">Add sessions to your timetable and I'll guide you.</span>
+  </div>
+  <div class="companion-countdown-wrap" id="companionCountdownWrap">
+    <span id="companionCountdownLabel">NEXT SESSION</span>
+    <strong id="companionCountdown">--:--</strong>
+  </div>
+  <div class="companion-floor" aria-hidden="true"></div>
+</div>
+<button class="pet-switcher-button" id="petSwitcherButton" type="button"
+        aria-label="Change study pet" aria-expanded="false" aria-controls="petPickerPopover">
+  <img id="petSwitcherImage" src="assets/pets/panda.png" alt="" aria-hidden="true"/>
+  <span class="pet-switcher-caret" aria-hidden="true">⌄</span>
+</button>
+<div class="pet-picker-popover" id="petPickerPopover" hidden>
+  <div class="pet-picker-popover-heading">
+    <div><strong>Choose your study buddy</strong><span>Your little companion will cheer you on.</span></div>
+    <button class="pet-picker-close" id="petPickerClose" type="button" aria-label="Close pet picker"
+      onclick="event.preventDefault(); event.stopPropagation(); document.getElementById('petPickerPopover').hidden = true; document.getElementById('petSwitcherButton').setAttribute('aria-expanded','false');">×</button>
+  </div>
+  <div class="pet-choice-grid" id="petChoiceGrid" role="group" aria-label="Choose your favorite study pet">
+    <button type="button" class="pet-choice" data-pet-id="panda" aria-pressed="false"><img src="assets/pets/panda.png" alt="" loading="lazy"/><strong>Panda</strong></button>
+    <button type="button" class="pet-choice" data-pet-id="cat" aria-pressed="false"><img src="assets/pets/cat.png" alt="" loading="lazy"/><strong>Kitty</strong></button>
+    <button type="button" class="pet-choice" data-pet-id="dog" aria-pressed="false"><img src="assets/pets/dog.png" alt="" loading="lazy"/><strong>Doggo</strong></button>
+    <button type="button" class="pet-choice" data-pet-id="fox" aria-pressed="false"><img src="assets/pets/fox.png" alt="" loading="lazy"/><strong>Fox</strong></button>
+    <button type="button" class="pet-choice" data-pet-id="rabbit" aria-pressed="false"><img src="assets/pets/rabbit.png" alt="" loading="lazy"/><strong>Bunny</strong></button>
+    <button type="button" class="pet-choice" data-pet-id="bear" aria-pressed="false"><img src="assets/pets/bear.png" alt="" loading="lazy"/><strong>Bear</strong></button>
+    <button type="button" class="pet-choice" data-pet-id="penguin" aria-pressed="false"><img src="assets/pets/penguin.png" alt="" loading="lazy"/><strong>Penguin</strong></button>
+    <button type="button" class="pet-choice" data-pet-id="frog" aria-pressed="false"><img src="assets/pets/frog.png" alt="" loading="lazy"/><strong>Froggy</strong></button>
+    <button type="button" class="pet-choice" data-pet-id="koala" aria-pressed="false"><img src="assets/pets/koala.png" alt="" loading="lazy"/><strong>Koala</strong></button>
+    <button type="button" class="pet-choice" data-pet-id="unicorn" aria-pressed="false"><img src="assets/pets/unicorn.png" alt="" loading="lazy"/><strong>Unicorn</strong></button>
+  </div>
+</div>
+<div class="pet-toast" id="petToast" role="status" aria-live="polite" hidden>
+  <img id="petToastImage" src="assets/pets/panda.png" alt=""/><span id="petToastMessage">You've got this!</span>
+</div>
+</header><nav aria-label="Main navigation" class="bottom-nav" id="bottomNav"><button aria-label="Home" class="nav-item active" data-screen="home" type="button"><span class="nav-icon">⌂</span><span class="nav-label">Home</span></button><button aria-label="Planner" class="nav-item" data-screen="planner" type="button"><span class="nav-icon">▦</span><span class="nav-label">Planner</span></button><button aria-label="Tasks" class="nav-item" data-screen="tasks" type="button"><span class="nav-icon">✓</span><span class="nav-label">Tasks</span></button><button aria-label="Progress" class="nav-item" data-screen="progress" type="button"><span class="nav-icon">▥</span><span class="nav-label">Progress</span></button><button aria-label="Profile" class="nav-item" data-screen="profile" type="button"><span class="nav-icon">◉</span><span class="nav-label">Profile</span></button></nav>
+<!-- Study Dashboard -->
+<section class="dashboard-section" data-screen="home" data-partition-panel="1">
+<div class="dashboard-heading">
+<div>
+<h2>Today's Study Dashboard</h2>
+<p class="dashboard-subtitle">A small step every day adds up.</p>
+</div>
+<div class="goal-control">
+<label for="dailyGoal">Daily goal (minutes)</label>
+<input id="dailyGoal" max="1440" min="1" type="number" value="120"/>
+<button id="saveGoalButton" type="button">Set Goal</button>
+</div>
+</div>
+<div class="dashboard-cards">
+<article class="stat-card">
+<span class="stat-icon">🎯</span>
+<p>Daily goal</p>
+<h3 id="goalDisplay">120 min</h3>
+</article>
+<article class="stat-card">
+<span class="stat-icon">⏱️</span>
+<p>Focused today</p>
+<h3 id="focusTimeDisplay">0 min</h3>
+</article>
+<article class="stat-card">
+<span class="stat-icon">✅</span>
+<p>Tasks completed</p>
+<h3 id="dashboardCompleted">0 / 0</h3>
+</article>
+<article class="stat-card">
+<span class="stat-icon">📌</span>
+<p>Tasks pending</p>
+<h3 id="dashboardPending">0</h3>
+</article>
+</div>
+<div class="goal-progress">
+<div class="progress-labels">
+<span>Daily focus progress</span>
+<strong id="goalProgressText">0%</strong>
+</div>
+<div aria-label="Daily study goal progress" aria-valuemax="100" aria-valuemin="0" aria-valuenow="0" class="progress-track" id="goalProgressBar" role="progressbar">
+<div id="goalProgressFill"></div>
+</div>
+<p id="goalMessage">Start a focus session to make progress toward your goal.</p>
+</div>
+</section>
+<!-- Daily Study Timetable -->
+<section class="timetable-section" data-screen="planner" id="dailyTimetableSection" data-planner-panel="timetable" data-partition-panel="2">
+<div class="timetable-heading">
+<div>
+<h2>🗓️ Daily Study Timetable</h2>
+<p>Plan your study sessions and keep track of what you finish.</p>
+</div>
+<div class="timetable-date-navigation">
+<button aria-label="Previous day" id="timetablePreviousDay" type="button">←</button>
+<button id="timetableTodayButton" type="button">Today</button>
+<button aria-label="Next day" id="timetableNextDay" type="button">→</button>
+</div>
+</div>
+<h3 id="timetableDateHeading">Today's Plan</h3>
+<div class="timetable-summary-cards">
+<article class="timetable-summary-card">
+<span>📚</span><p>Planned sessions</p><strong id="timetableSessionCount">0</strong>
+</article>
+<article class="timetable-summary-card">
+<span>⏱️</span><p>Planned study time</p><strong id="timetablePlannedTime">0 min</strong>
+</article>
+<article class="timetable-summary-card">
+<span>✅</span><p>Completed sessions</p><strong id="timetableCompletedCount">0 / 0</strong>
+</article>
+</div>
+<form class="timetable-form" id="timetableForm">
+<div class="timetable-form-heading">
+<h3>Add a study session</h3>
+<p>Choose a subject, time, and optional topic.</p>
+</div>
+<div class="timetable-form-grid">
+<div class="timetable-field timetable-field-wide">
+<label for="timetableSubject">Subject</label>
+<select id="timetableSubject" required=""></select>
+</div>
+<div class="timetable-field timetable-field-wide">
+<label for="timetableTopic">Topic / task (optional)</label>
+<input id="timetableTopic" maxlength="100" placeholder="e.g. Binary Search practice" type="text"/>
+</div>
+<div class="timetable-field">
+<label for="timetableStartTime">Start time</label>
+<input id="timetableStartTime" required="" type="time" value="09:00"/>
+</div>
+<div class="timetable-field">
+<label for="timetableEndTime">End time</label>
+<input id="timetableEndTime" required="" type="time" value="10:00"/>
+</div>
+<div class="timetable-field">
+<label for="timetableBreakAfter">Break after this session</label>
+<select id="timetableBreakAfter">
+<option value="0">No break</option><option value="5">5 minutes</option><option selected value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option>
+</select>
+</div>
+</div>
+<button class="timetable-add-button" type="submit">+ Add to timetable</button>
+<p aria-live="polite" class="timetable-form-message" id="timetableFormMessage"></p>
+</form>
+<div class="timetable-sessions-heading">
+<h3 id="timetableSessionsTitle">Your sessions</h3>
+<span id="timetableCompletionNote">Tick a session when you finish it.</span>
+</div>
+<div class="timetable-sessions-list" id="timetableSessionsList">
+<p class="timetable-empty-state">No study sessions planned for this day yet.</p>
+</div>
+</section>
+<!-- Study Achievements -->
+<section class="achievements-section" data-screen="progress" data-partition-panel="3">
+<div class="achievements-heading">
+<div>
+<h2>🏆 Study Achievements</h2>
+<p class="achievements-subtitle">
                         Build your streak, earn XP, and celebrate your progress!
                     </p>
-                </div>
-            </div>
- 
-            <div class="achievement-stats">
-                <article class="achievement-card streak-card">
-                    <span class="achievement-icon">🔥</span>
-                    <p>Current Streak</p>
-                    <h3><span id="currentStreak">0</span> <small>days</small></h3>
-                    <p class="achievement-note">Keep showing up every day!</p>
-                </article>
- 
-                <article class="achievement-card">
-                    <span class="achievement-icon">🌟</span>
-                    <p>Best Streak</p>
-                    <h3><span id="bestStreak">0</span> <small>days</small></h3>
-                    <p class="achievement-note">Your personal record</p>
-                </article>
- 
-                <article class="achievement-card xp-card">
-                    <span class="achievement-icon">⚡</span>
-                    <p>Total XP</p>
-                    <h3 id="totalXP">0 XP</h3>
-                    <p class="achievement-note">Every effort counts</p>
-                </article>
- 
-                <article class="achievement-card level-card">
-                    <span class="achievement-icon">🎖️</span>
-                    <p>Study Level</p>
-                    <h3 id="studyLevel">Level 1</h3>
-                    <p class="achievement-note" id="levelMessage">Your journey starts here!</p>
-                </article>
-            </div>
- 
-            <div class="xp-progress-section">
-                <div class="progress-labels">
-                    <span>Progress to next level</span>
-                    <strong id="xpProgressText">0 / 100 XP</strong>
-                </div>
- 
-                <div class="progress-track" role="progressbar"
-                     aria-label="Progress to next study level"
-                     aria-valuemin="0" aria-valuemax="100"
-                     aria-valuenow="0" id="xpProgressBar">
-                    <div id="xpProgressFill"></div>
-                </div>
-            </div>
- 
-            <div class="badges-section">
-                <h3>🎯 Achievement Badges</h3>
-                <p class="achievement-note">Unlock badges as you reach new milestones.</p>
- 
-                <div class="badges-grid" id="badgesGrid">
-                    <article class="badge-card locked" id="badgeFirstTask">
-                        <span class="badge-icon">📘</span>
-                        <h4>First Step</h4>
-                        <p>Complete your first study task.</p>
-                        <span class="badge-status">Locked</span>
-                    </article>
- 
-                    <article class="badge-card locked" id="badgeFiveTasks">
-                        <span class="badge-icon">📚</span>
-                        <h4>Bookworm</h4>
-                        <p>Complete 5 study tasks.</p>
-                        <span class="badge-status">Locked</span>
-                    </article>
- 
-                    <article class="badge-card locked" id="badgeTenTasks">
-                        <span class="badge-icon">🏅</span>
-                        <h4>Task Champion</h4>
-                        <p>Complete 10 study tasks.</p>
-                        <span class="badge-status">Locked</span>
-                    </article>
- 
-                    <article class="badge-card locked" id="badgeThreeDayStreak">
-                        <span class="badge-icon">🔥</span>
-                        <h4>On Fire</h4>
-                        <p>Study for 3 consecutive days.</p>
-                        <span class="badge-status">Locked</span>
-                    </article>
- 
-                    <article class="badge-card locked" id="badgeSevenDayStreak">
-                        <span class="badge-icon">🌈</span>
-                        <h4>Consistency King</h4>
-                        <p>Study for 7 consecutive days.</p>
-                        <span class="badge-status">Locked</span>
-                    </article>
- 
-                    <article class="badge-card locked" id="badgeFirstHour">
-                        <span class="badge-icon">⏳</span>
-                        <h4>Deep Focus</h4>
-                        <p>Accumulate 60 minutes of focused study.</p>
-                        <span class="badge-status">Locked</span>
-                    </article>
-                </div>
-            </div>
-        </section>
- 
-        <!-- Weekly Study Analytics -->
-        <section class="analytics-section">
-            <div class="analytics-heading">
-                <h2>📊 Weekly Study Analytics</h2>
-                <p>Track your study habits and see how your week is going.</p>
-            </div>
- 
-            <div class="analytics-week-heading">
-                <button type="button" id="previousWeekButton" aria-label="View previous week">
-                    &#8592; Previous
+</div>
+</div>
+<div class="achievement-stats">
+<article class="achievement-card streak-card">
+<span class="achievement-icon">🔥</span>
+<p>Current Streak</p>
+<h3><span id="currentStreak">0</span> <small>days</small></h3>
+<p class="achievement-note">Keep showing up every day!</p>
+</article>
+<article class="achievement-card">
+<span class="achievement-icon">🌟</span>
+<p>Best Streak</p>
+<h3><span id="bestStreak">0</span> <small>days</small></h3>
+<p class="achievement-note">Your personal record</p>
+</article>
+<article class="achievement-card xp-card">
+<span class="achievement-icon">⚡</span>
+<p>Total XP</p>
+<h3 id="totalXP">0 XP</h3>
+<p class="achievement-note">Every effort counts</p>
+</article>
+<article class="achievement-card level-card">
+<span class="achievement-icon">🎖️</span>
+<p>Study Level</p>
+<h3 id="studyLevel">Level 1</h3>
+<p class="achievement-note" id="levelMessage">Your journey starts here!</p>
+</article>
+</div>
+<div class="xp-progress-section">
+<div class="progress-labels">
+<span>Progress to next level</span>
+<strong id="xpProgressText">0 / 100 XP</strong>
+</div>
+<div aria-label="Progress to next study level" aria-valuemax="100" aria-valuemin="0" aria-valuenow="0" class="progress-track" id="xpProgressBar" role="progressbar">
+<div id="xpProgressFill"></div>
+</div>
+</div>
+<div class="badges-section">
+<h3>🎯 Achievement Badges</h3>
+<p class="achievement-note">Unlock badges as you reach new milestones.</p>
+<div class="badges-grid" id="badgesGrid">
+<article class="badge-card locked" id="badgeFirstTask">
+<span class="badge-icon">📘</span>
+<h4>First Step</h4>
+<p>Complete your first study task.</p>
+<span class="badge-status">Locked</span>
+</article>
+<article class="badge-card locked" id="badgeFiveTasks">
+<span class="badge-icon">📚</span>
+<h4>Bookworm</h4>
+<p>Complete 5 study tasks.</p>
+<span class="badge-status">Locked</span>
+</article>
+<article class="badge-card locked" id="badgeTenTasks">
+<span class="badge-icon">🏅</span>
+<h4>Task Champion</h4>
+<p>Complete 10 study tasks.</p>
+<span class="badge-status">Locked</span>
+</article>
+<article class="badge-card locked" id="badgeThreeDayStreak">
+<span class="badge-icon">🔥</span>
+<h4>On Fire</h4>
+<p>Study for 3 consecutive days.</p>
+<span class="badge-status">Locked</span>
+</article>
+<article class="badge-card locked" id="badgeSevenDayStreak">
+<span class="badge-icon">🌈</span>
+<h4>Consistency King</h4>
+<p>Study for 7 consecutive days.</p>
+<span class="badge-status">Locked</span>
+</article>
+<article class="badge-card locked" id="badgeFirstHour">
+<span class="badge-icon">⏳</span>
+<h4>Deep Focus</h4>
+<p>Accumulate 60 minutes of focused study.</p>
+<span class="badge-status">Locked</span>
+</article>
+</div>
+</div>
+</section>
+<!-- Weekly Study Analytics -->
+<section class="analytics-section" data-screen="progress" data-partition-panel="2">
+<div class="analytics-heading">
+<h2>📊 Weekly Study Analytics</h2>
+<p>Track your study habits and see how your week is going.</p>
+</div>
+<div class="analytics-week-heading">
+<button aria-label="View previous week" id="previousWeekButton" type="button">
+                    ← Previous
                 </button>
- 
-                <strong id="analyticsWeekLabel">This Week</strong>
- 
-                <button type="button" id="nextWeekButton" aria-label="View next week">
-                    Next &#8594;
+<strong id="analyticsWeekLabel">This Week</strong>
+<button aria-label="View next week" id="nextWeekButton" type="button">
+                    Next →
                 </button>
-            </div>
- 
-            <div class="analytics-cards">
-                <article class="analytics-card">
-                    <span class="analytics-icon">⏱️</span>
-                    <p>Total Focus Time</p>
-                    <h3 id="weeklyFocusTotal">0 min</h3>
-                </article>
- 
-                <article class="analytics-card">
-                    <span class="analytics-icon">📅</span>
-                    <p>Daily Average</p>
-                    <h3 id="weeklyFocusAverage">0 min</h3>
-                </article>
- 
-                <article class="analytics-card">
-                    <span class="analytics-icon">✅</span>
-                    <p>Tasks Completed</p>
-                    <h3 id="weeklyTasksCompleted">0</h3>
-                </article>
- 
-                <article class="analytics-card">
-                    <span class="analytics-icon">🌟</span>
-                    <p>Best Study Day</p>
-                    <h3 id="bestStudyDay">—</h3>
-                </article>
-            </div>
- 
-            <div class="weekly-chart-section">
-                <h3>Daily Focus Time</h3>
-                <p class="chart-description">Compare the time you spent studying each day.</p>
- 
-                <div id="weeklyChart" class="weekly-chart" role="img"
-                     aria-label="Bar chart showing focus time for each day of the selected week">
-                    <p class="chart-placeholder">Your weekly chart will appear here.</p>
-                </div>
-            </div>
- 
-            <p id="analyticsMessage" class="analytics-message" aria-live="polite">
+</div>
+<div class="analytics-cards">
+<article class="analytics-card">
+<span class="analytics-icon">⏱️</span>
+<p>Total Focus Time</p>
+<h3 id="weeklyFocusTotal">0 min</h3>
+</article>
+<article class="analytics-card">
+<span class="analytics-icon">📅</span>
+<p>Daily Average</p>
+<h3 id="weeklyFocusAverage">0 min</h3>
+</article>
+<article class="analytics-card">
+<span class="analytics-icon">✅</span>
+<p>Tasks Completed</p>
+<h3 id="weeklyTasksCompleted">0</h3>
+</article>
+<article class="analytics-card">
+<span class="analytics-icon">🌟</span>
+<p>Best Study Day</p>
+<h3 id="bestStudyDay">—</h3>
+</article>
+</div>
+<div class="weekly-chart-section">
+<h3>Daily Focus Time</h3>
+<p class="chart-description">Compare the time you spent studying each day.</p>
+<div aria-label="Bar chart showing focus time for each day of the selected week" class="weekly-chart" id="weeklyChart" role="img">
+<p class="chart-placeholder">Your weekly chart will appear here.</p>
+</div>
+</div>
+<p aria-live="polite" class="analytics-message" id="analyticsMessage">
                 Complete a focus session to start building your weekly history.
             </p>
-        </section>
- 
-        <!-- Subject-wise Tracking -->
-        <section class="subject-section">
-            <div class="subject-heading">
-                <h2>📚 Subject-wise Tracking</h2>
-                <p>See how your study time is distributed across subjects.</p>
-            </div>
- 
-            <div class="subject-summary-cards" id="subjectSummaryCards">
-                <p class="subject-empty-message">
+</section>
+<!-- Subject-wise Tracking -->
+<section class="subject-section" data-screen="progress" data-partition-panel="1">
+<div class="subject-heading">
+<h2>📚 Subject-wise Tracking</h2>
+<p>See how your study time is distributed across subjects.</p>
+</div>
+<div class="subject-summary-cards" id="subjectSummaryCards">
+<p class="subject-empty-message">
                     Your subject study statistics will appear here after you study.
                 </p>
-            </div>
-        </section>
- 
- 
-        <!-- Study Calendar -->
-        <section class="study-calendar-section">
-            <div class="calendar-heading">
-                <div>
-                    <h2>🗓️ Study Calendar</h2>
-                    <p>See deadlines, completed tasks, and what's coming up.</p>
-                </div>
-                <div class="calendar-navigation">
-                    <button type="button" id="calendarPrevMonth" aria-label="Previous month">&#8592;</button>
-                    <h3 id="calendarMonthLabel">Month Year</h3>
-                    <button type="button" id="calendarNextMonth" aria-label="Next month">&#8594;</button>
-                </div>
-            </div>
- 
-            <div class="calendar-legend">
-                <span><i class="calendar-dot calendar-dot-pending"></i> Pending deadline</span>
-                <span><i class="calendar-dot calendar-dot-completed"></i> Completed</span>
-                <span><i class="calendar-dot calendar-dot-overdue"></i> Overdue</span>
-            </div>
- 
-            <div class="study-calendar-weekdays" aria-hidden="true">
-                <span>Sun</span><span>Mon</span><span>Tue</span>
-                <span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
-            </div>
-            <div id="studyCalendarGrid" class="study-calendar-grid" aria-label="Monthly study calendar"></div>
- 
-            <div class="calendar-selected-day">
-                <h3 id="calendarSelectedDateTitle">Tasks for selected date</h3>
-                <div id="calendarSelectedTasks" class="calendar-task-list">
-                    <p>Select a date to see its tasks.</p>
-                </div>
-            </div>
- 
-            <div class="upcoming-deadlines">
-                <h3>⏳ Upcoming Deadlines</h3>
-                <p class="calendar-section-description">Your next pending tasks with deadlines.</p>
-                <div id="upcomingDeadlinesList" class="upcoming-deadlines-list">
-                    <p>No upcoming deadlines.</p>
-                </div>
-            </div>
-        </section>
- 
- 
-        <!-- Smart Study Planner -->
-        <section class="smart-planner-section" id="smartPlannerSection">
-            <div class="smart-planner-heading">
-                <h2>🧠 Smart Study Planner</h2>
-                <p>Create a study schedule that fits your time and subjects.</p>
-            </div>
- 
-            <form id="smartPlannerForm">
-                <div class="planner-field">
-                    <label for="plannerSubjects">Subjects to study</label>
-                    <input type="text" id="plannerSubjects" placeholder="e.g. Java, DSA, Operating Systems" required>
-                    <small>Separate subjects with commas.</small>
-                </div>
- 
-                <div class="planner-field">
-                    <label for="plannerTopics">Topics (optional)</label>
-                    <textarea id="plannerTopics" rows="3" placeholder="e.g. Inheritance, BFS, Deadlocks"></textarea>
-                    <small>Enter topics in the same order as your subjects, separated by commas.</small>
-                </div>
- 
-                <div class="planner-fields-grid">
-                    <div class="planner-field">
-                        <label for="plannerAvailableHours">Available study hours</label>
-                        <input type="number" id="plannerAvailableHours" min="0.5" max="16" step="0.5" value="3" required>
-                    </div>
-                    <div class="planner-field">
-                        <label for="plannerStartTime">Start time</label>
-                        <input type="time" id="plannerStartTime" value="16:00" required>
-                    </div>
-                    <div class="planner-field">
-                        <label for="plannerSessionLength">Session length (minutes)</label>
-                        <select id="plannerSessionLength">
-                            <option value="25">25 minutes</option>
-                            <option value="45" selected>45 minutes</option>
-                            <option value="60">60 minutes</option>
-                            <option value="90">90 minutes</option>
-                        </select>
-                    </div>
-                    <div class="planner-field">
-                        <label for="plannerBreakLength">Break between sessions</label>
-                        <select id="plannerBreakLength">
-                            <option value="5">5 minutes</option>
-                            <option value="10" selected>10 minutes</option>
-                            <option value="15">15 minutes</option>
-                        </select>
-                    </div>
-                </div>
- 
-                <button type="submit" id="generateStudyPlanButton">Generate My Study Plan</button>
-                <p id="plannerMessage" role="status" aria-live="polite"></p>
-            </form>
- 
-            <div id="plannerResults" class="planner-results" hidden>
-                <h3>Your Suggested Schedule</h3>
-                <div class="planner-summary">
-                    <p>Study sessions: <strong id="plannerSessionCount">0</strong></p>
-                    <p>Study time: <strong id="plannerStudyTotal">0 min</strong></p>
-                    <p>Break time: <strong id="plannerBreakTotal">0 min</strong></p>
-                </div>
-                <div id="plannerScheduleList"></div>
-                <button type="button" id="saveStudyPlanButton">Add Sessions to My Timetable</button>
-                <button type="button" id="regenerateStudyPlanButton">Generate Again</button>
-            </div>
-        </section>
- 
-        <!-- Productivity Insights -->
-        <section class="insights-section">
-            <div class="insights-heading">
-                <h2>💡 Productivity Insights</h2>
-                <p>Discover your study habits and track your improvement.</p>
-            </div>
- 
-            <div class="insights-grid">
-                <article class="insight-card">
-                    <span class="insight-icon">🏆</span>
-                    <h3>Most Productive Subject</h3>
-                    <p id="mostProductiveSubject">Not enough data yet</p>
-                    <small id="mostProductiveSubjectTime">Complete a focus session to begin.</small>
-                </article>
- 
-                <article class="insight-card">
-                    <span class="insight-icon">🕒</span>
-                    <h3>Preferred Study Period</h3>
-                    <p id="preferredStudyPeriod">Collecting data...</p>
-                    <small id="preferredStudyPeriodTime">Based on your recorded focus time.</small>
-                </article>
- 
-                <article class="insight-card">
-                    <span class="insight-icon">📅</span>
-                    <h3>Best Study Day</h3>
-                    <p id="insightBestStudyDay">Not enough data yet</p>
-                    <small id="insightBestStudyDayTime">Your strongest weekday will appear here.</small>
-                </article>
- 
-                <article class="insight-card">
-                    <span class="insight-icon">📈</span>
-                    <h3>Weekly Progress</h3>
-                    <p id="weeklyProgressChange">Collecting data...</p>
-                    <small id="weeklyProgressMessage">Compared with the previous week.</small>
-                </article>
-            </div>
-        </section>
- 
-        <!-- Manage Custom Subjects -->
-        <section class="manage-subjects-section">
-            <h2>📝 Manage Your Subjects</h2>
-            <p>Add the subjects you study. You can rename or remove them later.</p>
-            <form id="subjectForm" class="subject-form">
-                <input type="text" id="newSubjectName" placeholder="Enter a subject name" maxlength="40" required>
-                <button type="submit">Add Subject</button>
-            </form>
-            <div id="subjectManagerList" class="subject-manager-list"></div>
-        </section>
- 
-        <!-- Add a Study Task -->
-        <section class="task-section">
-            <h2>Add a Study Task</h2>
- 
-            <form id="taskForm">
-                <input type="text" id="taskInput"
-                       placeholder="What do you need to study?" required>
- 
-                <select id="taskSubject" aria-label="Task subject" required></select>
- 
-                <select id="taskPriority" aria-label="Task priority">
-                    <option value="High">High Priority</option>
-                    <option value="Medium" selected>Medium Priority</option>
-                    <option value="Low">Low Priority</option>
-                </select>
- 
-                <div class="deadline-input">
-                    <label for="taskDueDate">Deadline (optional)</label>
-                    <input type="date" id="taskDueDate">
-                </div>
- 
-                <button type="submit" class="add-button">Add Task</button>
-            </form>
-        </section>
- 
-        <!-- Active Tasks -->
-        <section class="task-section">
-            <div class="section-heading">
-                <h2>📚 Active Tasks</h2>
-                <span id="taskCount">0 tasks</span>
-            </div>
- 
-            <p class="section-description">Your pending assignments and study goals.</p>
- 
-            <div class="task-filter-control">
-                <label for="subjectFilter">Filter by subject</label>
-                <select id="subjectFilter">
-                    <option value="All">All Subjects</option>
-                </select>
-            </div>
- 
-            <ul id="taskList"></ul>
-            <p id="emptyMessage">No active tasks. Add your first study task!</p>
-        </section>
- 
-        <!-- Completed Tasks -->
-        <section class="task-section completed-section">
-            <div class="section-heading">
-                <h2>✅ Completed Tasks</h2>
-                <span id="completedCount">0 completed</span>
-            </div>
- 
-            <p class="section-description">Look back at what you have accomplished.</p>
- 
-            <ul id="completedTaskList"></ul>
-            <p id="completedEmptyMessage">Completed tasks will appear here.</p>
-        </section>
- 
-        <!-- Focus Timer -->
-        <section class="timer-section">
-            <h2>Focus Timer</h2>
-            <p>Choose how long you want to study.</p>
- 
-            <div class="timer-duration-picker">
-                <label for="timerHours">Hours</label>
-                <select id="timerHours" aria-label="Timer hours"></select>
-                <label for="timerMinutes">Minutes</label>
-                <select id="timerMinutes" aria-label="Timer minutes"></select>
-                <button type="button" id="setTimerDuration">Set Duration</button>
-            </div>
- 
-            <h1 id="timer">00:25:00</h1>
- 
-            <div class="timer-buttons">
-                <button type="button" onclick="startTimer()">Start</button>
-                <button type="button" onclick="pauseTimer()">Pause</button>
-                <button type="button" onclick="resetTimer()">Reset</button>
-            </div>
- 
-            <button type="button" class="focus-button" onclick="openFocusMode()">
+</div>
+</section>
+<!-- Study Calendar -->
+<section class="study-calendar-section" data-screen="planner" data-planner-panel="calendar" hidden data-partition-panel="1">
+<div class="calendar-heading">
+<div>
+<h2>🗓️ Study Calendar</h2>
+<p>See deadlines, completed tasks, and what's coming up.</p>
+</div>
+<div class="calendar-navigation">
+<button aria-label="Previous month" id="calendarPrevMonth" type="button">←</button>
+<h3 id="calendarMonthLabel">Month Year</h3>
+<button aria-label="Next month" id="calendarNextMonth" type="button">→</button>
+</div>
+</div>
+<div class="calendar-legend">
+<span><i class="calendar-dot calendar-dot-pending"></i> Pending deadline</span>
+<span><i class="calendar-dot calendar-dot-completed"></i> Completed</span>
+<span><i class="calendar-dot calendar-dot-overdue"></i> Overdue</span>
+</div>
+<div aria-hidden="true" class="study-calendar-weekdays">
+<span>Sun</span><span>Mon</span><span>Tue</span>
+<span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+</div>
+<div aria-label="Monthly study calendar" class="study-calendar-grid" id="studyCalendarGrid"></div>
+<div class="calendar-selected-day">
+<h3 id="calendarSelectedDateTitle">Tasks for selected date</h3>
+<div class="calendar-task-list" id="calendarSelectedTasks">
+<p>Select a date to see its tasks.</p>
+</div>
+</div>
+<div class="upcoming-deadlines">
+<h3>⏳ Upcoming Deadlines</h3>
+<p class="calendar-section-description">Your next pending tasks with deadlines.</p>
+<div class="upcoming-deadlines-list" id="upcomingDeadlinesList">
+<p>No upcoming deadlines.</p>
+</div>
+</div>
+</section>
+<!-- Smart Study Planner -->
+<section class="smart-planner-section" data-screen="planner" id="smartPlannerSection" data-planner-panel="smart" hidden data-partition-panel="0">
+<div class="smart-planner-heading">
+<h2>🧠 Smart Study Planner</h2>
+<p>Create a study schedule that fits your time and subjects.</p>
+</div>
+<form id="smartPlannerForm">
+<div class="planner-field">
+<label for="plannerSubjects">Subjects to study</label>
+<input id="plannerSubjects" placeholder="e.g. Java, DSA, Operating Systems" required="" type="text"/>
+<small>Separate subjects with commas.</small>
+</div>
+<div class="planner-field">
+<label for="plannerTopics">Topics (optional)</label>
+<textarea id="plannerTopics" placeholder="e.g. Inheritance, BFS, Deadlocks" rows="3"></textarea>
+<small>Enter topics in the same order as your subjects, separated by commas.</small>
+</div>
+<div class="planner-fields-grid">
+<div class="planner-field">
+<label for="plannerAvailableHours">Available study hours</label>
+<input id="plannerAvailableHours" max="16" min="0.5" required="" step="0.5" type="number" value="3"/>
+</div>
+<div class="planner-field">
+<label for="plannerStartTime">Start time</label>
+<input id="plannerStartTime" required="" type="time" value="16:00"/>
+</div>
+<div class="planner-field">
+<label for="plannerSessionLength">Session length (minutes)</label>
+<select id="plannerSessionLength">
+<option value="25">25 minutes</option>
+<option selected="" value="45">45 minutes</option>
+<option value="60">60 minutes</option>
+<option value="90">90 minutes</option>
+</select>
+</div>
+<div class="planner-field">
+<label for="plannerBreakLength">Break between sessions</label>
+<select id="plannerBreakLength">
+<option value="5">5 minutes</option>
+<option selected="" value="10">10 minutes</option>
+<option value="15">15 minutes</option>
+</select>
+</div>
+</div>
+<button id="generateStudyPlanButton" type="submit">Generate My Study Plan</button>
+<p aria-live="polite" id="plannerMessage" role="status"></p>
+</form>
+<div class="planner-results" hidden="" id="plannerResults">
+<h3>Your Suggested Schedule</h3>
+<div class="planner-summary">
+<p>Study sessions: <strong id="plannerSessionCount">0</strong></p>
+<p>Study time: <strong id="plannerStudyTotal">0 min</strong></p>
+<p>Break time: <strong id="plannerBreakTotal">0 min</strong></p>
+</div>
+<div id="plannerScheduleList"></div>
+<button id="saveStudyPlanButton" type="button">Add Sessions to My Timetable</button>
+<button id="regenerateStudyPlanButton" type="button">Generate Again</button>
+</div>
+</section>
+<!-- Productivity Insights -->
+<section class="insights-section" data-screen="progress" data-partition-panel="0">
+<div class="insights-heading">
+<h2>💡 Productivity Insights</h2>
+<p>Discover your study habits and track your improvement.</p>
+</div>
+<div class="insights-grid">
+<article class="insight-card">
+<span class="insight-icon">🏆</span>
+<h3>Most Productive Subject</h3>
+<p id="mostProductiveSubject">Not enough data yet</p>
+<small id="mostProductiveSubjectTime">Complete a focus session to begin.</small>
+</article>
+<article class="insight-card">
+<span class="insight-icon">🕒</span>
+<h3>Preferred Study Period</h3>
+<p id="preferredStudyPeriod">Collecting data...</p>
+<small id="preferredStudyPeriodTime">Based on your recorded focus time.</small>
+</article>
+<article class="insight-card">
+<span class="insight-icon">📅</span>
+<h3>Best Study Day</h3>
+<p id="insightBestStudyDay">Not enough data yet</p>
+<small id="insightBestStudyDayTime">Your strongest weekday will appear here.</small>
+</article>
+<article class="insight-card">
+<span class="insight-icon">📈</span>
+<h3>Weekly Progress</h3>
+<p id="weeklyProgressChange">Collecting data...</p>
+<small id="weeklyProgressMessage">Compared with the previous week.</small>
+</article>
+</div>
+</section>
+<!-- Manage Custom Subjects -->
+<section class="manage-subjects-section" data-screen="tasks" data-partition-panel="3">
+<h2>📝 Manage Your Subjects</h2>
+<p>Add the subjects you study. You can rename or remove them later.</p>
+<form class="subject-form" id="subjectForm">
+<input id="newSubjectName" maxlength="40" placeholder="Enter a subject name" required="" type="text"/>
+<button type="submit">Add Subject</button>
+</form>
+<div class="subject-manager-list" id="subjectManagerList"></div>
+</section>
+<!-- Add a Study Task -->
+<section class="task-section" data-screen="tasks" data-partition-panel="2">
+<h2>Add a Study Task</h2>
+<form id="taskForm">
+<input id="taskInput" placeholder="What do you need to study?" required="" type="text"/>
+<select aria-label="Task subject" id="taskSubject" required=""></select>
+<select aria-label="Task priority" id="taskPriority">
+<option value="High">High Priority</option>
+<option selected="" value="Medium">Medium Priority</option>
+<option value="Low">Low Priority</option>
+</select>
+<div class="deadline-input">
+<label for="taskDueDate">Deadline (optional)</label>
+<input id="taskDueDate" type="date"/>
+</div>
+<button class="add-button" type="submit">Add Task</button>
+</form>
+</section>
+<!-- Active Tasks -->
+<section class="task-section" data-screen="tasks" data-partition-panel="1">
+<div class="section-heading">
+<h2>📚 Active Tasks</h2>
+<span id="taskCount">0 tasks</span>
+</div>
+<p class="section-description">Your pending assignments and study goals.</p>
+<div class="task-filter-control">
+<label for="subjectFilter">Filter by subject</label>
+<select id="subjectFilter">
+<option value="All">All Subjects</option>
+</select>
+</div>
+<ul id="taskList"></ul>
+<p id="emptyMessage">No active tasks. Add your first study task!</p>
+</section>
+<!-- Completed Tasks -->
+<section class="task-section completed-section" data-screen="tasks" data-partition-panel="0">
+<div class="section-heading">
+<h2>✅ Completed Tasks</h2>
+<span id="completedCount">0 completed</span>
+</div>
+<p class="section-description">Look back at what you have accomplished.</p>
+<ul id="completedTaskList"></ul>
+<p id="completedEmptyMessage">Completed tasks will appear here.</p>
+</section>
+<!-- Focus Timer -->
+<section class="timer-section" data-screen="home" data-partition-panel="0">
+<h2>Focus Timer</h2>
+<p>Choose how long you want to study.</p>
+<div class="timer-duration-picker">
+<label for="timerHours">Hours</label>
+<select aria-label="Timer hours" id="timerHours"></select>
+<label for="timerMinutes">Minutes</label>
+<select aria-label="Timer minutes" id="timerMinutes"></select>
+<button id="setTimerDuration" type="button">Set Duration</button>
+</div>
+<h1 id="timer">00:25:00</h1>
+<div class="timer-buttons">
+<button onclick="startTimer()" type="button">Start</button>
+<button onclick="pauseTimer()" type="button">Pause</button>
+<button onclick="resetTimer()" type="button">Reset</button>
+</div>
+<button class="focus-button" onclick="openFocusMode()" type="button">
                 Enter Focus Mode
             </button>
-        </section>
- 
-    </div>
- 
- 
-    <!-- Student Name Setup -->
-    <div id="studentNameModal" class="student-name-modal" hidden>
-        <div class="student-name-dialog" role="dialog" aria-modal="true"
-             aria-labelledby="studentNameTitle">
-            <div class="student-name-avatar" aria-hidden="true">👋</div>
-            <h2 id="studentNameTitle">Welcome to your Study Tracker!</h2>
-            <p>What should we call you?</p>
-            <form id="studentNameForm">
-                <label for="studentNameInput">Your name</label>
-                <input type="text" id="studentNameInput" maxlength="60"
-                       placeholder="Enter your name" autocomplete="given-name" required>
-                <p id="studentNameError" class="student-name-error" aria-live="polite"></p>
-                <div class="student-name-actions">
-                    <button type="submit" id="saveStudentNameButton">Let's Study!</button>
-                    <button type="button" id="cancelStudentNameButton" class="secondary-name-button" hidden>
+</section>
+<section class="profile-section" data-screen="profile" id="profileSection">
+<div class="profile-hero-card">
+ <div class="profile-avatar" id="profileAvatar">S</div>
+ <div class="profile-identity"><span class="profile-eyebrow">YOUR SPACE</span><h2 id="profileNameDisplay">Student</h2><p>Your study journey, all in one place.</p></div>
+ <div class="profile-menu-wrap">
+  <button class="profile-more-button" id="profileMoreButton" type="button" aria-label="Profile options" aria-expanded="false" aria-controls="profileMoreMenu">⋯</button>
+  <div class="profile-more-menu" id="profileMoreMenu" hidden><button class="edit-student-name-button" id="editStudentNameButton" type="button">✎ Edit name</button></div>
+ </div>
+</div>
+<div class="profile-card profile-overview-panel">
+ <div class="profile-card profile-streak-card">
+  <div class="profile-card-heading"><div><span class="profile-eyebrow">KEEP IT GOING</span><h3>🔥 Your study streak</h3><p>Every focused day moves you forward.</p></div><span class="streak-sparkle" aria-hidden="true">✦</span></div>
+  <div class="profile-streak-stats">
+   <div class="profile-streak-stat"><span class="profile-stat-icon">🔥</span><strong id="profileCurrentStreak">0</strong><span>Current streak</span><small>days in a row</small></div>
+   <div class="profile-streak-stat"><span class="profile-stat-icon">🏆</span><strong id="profileBestStreak">0</strong><span>Best streak</span><small>personal record</small></div>
+   <div class="profile-streak-stat"><span class="profile-stat-icon">⚡</span><strong id="profileTotalXP">0</strong><span>Total XP</span><small>earned so far</small></div>
+  </div>
+ </div>
+ <div class="profile-card profile-about-card"><h3>🌱 A little reminder</h3><p>Consistency matters more than perfection. Start small, stay focused, and celebrate every step.</p></div>
+</div>
+<div class="profile-card profile-appearance-card"><h3>Appearance</h3><p>Choose the look you prefer for your study space.</p><label for="themeSelector">Choose theme</label><select id="themeSelector"><option value="light">Light</option><option value="dark">Dark</option><option value="lavender">Lavender</option></select></div>
+<div hidden aria-hidden="true">
+ <form id="examForm"><select id="examSubject"></select><input id="examName"><input id="examDate" type="date"><input id="examTopic"><button type="submit">Add chapter</button><p id="examFormMessage"></p></form>
+ <strong id="examTotalTopics">0</strong><strong id="examCompletedTopics">0</strong><strong id="examProgressPercent">0</strong><div id="examTrackerList"></div>
+</div>
+</section></div>
+<!-- Student Name Setup -->
+<div class="student-name-modal" hidden="" id="studentNameModal">
+<div aria-labelledby="studentNameTitle" aria-modal="true" class="student-name-dialog" role="dialog">
+<div aria-hidden="true" class="student-name-avatar">👋</div>
+<h2 id="studentNameTitle">Welcome to your Study Tracker!</h2>
+<p>What should we call you?</p>
+<form id="studentNameForm">
+<label for="studentNameInput">Your name</label>
+<input autocomplete="given-name" id="studentNameInput" maxlength="60" placeholder="Enter your name" required="" type="text"/>
+<p aria-live="polite" class="student-name-error" id="studentNameError"></p>
+<div class="student-name-actions">
+<button id="saveStudentNameButton" type="submit">Let's Study!</button>
+<button class="secondary-name-button" hidden="" id="cancelStudentNameButton" type="button">
                         Cancel
                     </button>
-                </div>
-            </form>
-        </div>
-    </div>
- 
-    <script src="script.js"></script>
-    <script>
+</div>
+</form>
+</div>
+</div>
+<script src="script.js"></script>
+
+<script>
+/* Independent Study Buddy picker controller.
+   Runs after script.js and captures clicks before older handlers. */
+(function () {
+  function installStudyPetPicker() {
+    const trigger = document.getElementById("petSwitcherButton");
+    const panel = document.getElementById("petPickerPopover");
+    const grid = document.getElementById("petChoiceGrid");
+    const closeButton = document.getElementById("petPickerClose");
+
+    if (!trigger || !panel || !grid) {
+      console.error("Study Buddy picker: required HTML elements are missing.");
+      return;
+    }
+
+    if (panel.parentElement !== document.body) {
+      document.body.appendChild(panel);
+    }
+
+    const petFiles = {
+      panda: "assets/pets/panda.png",
+      cat: "assets/pets/cat.png",
+      dog: "assets/pets/dog.png",
+      fox: "assets/pets/fox.png",
+      rabbit: "assets/pets/rabbit.png",
+      bear: "assets/pets/bear.png",
+      penguin: "assets/pets/penguin.png",
+      frog: "assets/pets/frog.png",
+      koala: "assets/pets/koala.png",
+      unicorn: "assets/pets/unicorn.png"
+    };
+
+    const petNames = {
+      panda: "Panda", cat: "Kitty", dog: "Doggo", fox: "Fox",
+      rabbit: "Bunny", bear: "Bear", penguin: "Penguin",
+      frog: "Froggy", koala: "Koala", unicorn: "Unicorn"
+    };
+
+    function currentPet() {
+      return localStorage.getItem("studyTrackerFavoritePet") || "panda";
+    }
+
+    function refreshPet(id) {
+      const safeId = petFiles[id] ? id : "panda";
+      const path = petFiles[safeId];
+      ["petSwitcherImage", "walkerCharacter", "petToastImage"].forEach(function (elementId) {
+        const image = document.getElementById(elementId);
+        if (image) {
+          image.onerror = function () {
+            this.onerror = null;
+            this.src = "assets/pets/panda.png";
+          };
+          image.src = path;
+        }
+      });
+
+      grid.querySelectorAll("[data-pet-id]").forEach(function (button) {
+        const active = button.dataset.petId === safeId;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+
+      try {
+        favoritePetId = safeId;
+      } catch (error) {
+        // The stored value and images still update if the app script is unavailable.
+      }
+    }
+
+    function positionPanel() {
+      if (panel.hidden) return;
+
+      const rect = trigger.getBoundingClientRect();
+      const margin = 12;
+      const width = Math.min(440, window.innerWidth - margin * 2);
+      const maxHeight = Math.min(540, window.innerHeight - margin * 2);
+
+      panel.style.setProperty("position", "fixed", "important");
+      panel.style.setProperty("width", width + "px", "important");
+      panel.style.setProperty("max-width", width + "px", "important");
+      panel.style.setProperty("max-height", maxHeight + "px", "important");
+      panel.style.setProperty("overflow-y", "auto", "important");
+      panel.style.setProperty("z-index", "2147483647", "important");
+      panel.style.setProperty("display", "block", "important");
+
+      const height = Math.min(panel.scrollHeight || 360, maxHeight);
+      let top = rect.bottom + 10;
+      if (top + height > window.innerHeight - margin) {
+        top = rect.top - height - 10;
+      }
+      top = Math.max(margin, Math.min(top, window.innerHeight - height - margin));
+
+      let left = rect.right - width;
+      left = Math.max(margin, Math.min(left, window.innerWidth - width - margin));
+
+      panel.style.setProperty("top", top + "px", "important");
+      panel.style.setProperty("left", left + "px", "important");
+      panel.style.setProperty("right", "auto", "important");
+    }
+
+    function openPanel() {
+      refreshPet(currentPet());
+      panel.hidden = false;
+      panel.style.removeProperty("display");
+      trigger.setAttribute("aria-expanded", "true");
+      requestAnimationFrame(positionPanel);
+    }
+
+    function closePanel() {
+      panel.hidden = true;
+      panel.style.setProperty("display", "none", "important");
+      trigger.setAttribute("aria-expanded", "false");
+    }
+
+    // Initial selected character and fallback if any image path is incorrect.
+    refreshPet(currentPet());
+
+    // Capture at window level, before document and button listeners.
+    window.addEventListener("click", function (event) {
+      const target = event.target;
+      const triggerHit = target && target.closest && target.closest("#petSwitcherButton");
+      const closeHit = target && target.closest && target.closest("#petPickerClose");
+      const petHit = target && target.closest && target.closest("#petChoiceGrid [data-pet-id]");
+      const insidePanel = target && target.closest && target.closest("#petPickerPopover");
+
+      if (triggerHit) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (panel.hidden) openPanel(); else closePanel();
+        return;
+      }
+
+      if (closeHit) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        closePanel();
+        return;
+      }
+
+      if (petHit) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        const id = petHit.dataset.petId;
+        if (petFiles[id]) {
+          localStorage.setItem("studyTrackerFavoritePet", id);
+          refreshPet(id);
+          closePanel();
+          const message = document.getElementById("companionHeadline");
+          const detail = document.getElementById("companionDetail");
+          if (message) message.textContent = "Yay! I'm " + petNames[id] + "!";
+          if (detail) detail.textContent = "Your new study buddy is ready to cheer you on.";
+        }
+        return;
+      }
+
+      if (!insidePanel && !panel.hidden) closePanel();
+    }, true);
+
+    window.addEventListener("resize", positionPanel);
+    window.addEventListener("scroll", positionPanel, true);
+    window.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closePanel();
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", installStudyPetPicker, { once: true });
+  } else {
+    installStudyPetPicker();
+  }
+})();
+</script>
+
+<script>
         if ("serviceWorker" in navigator) {
             window.addEventListener("load", function () {
                 navigator.serviceWorker.register("./service-worker.js").catch(function (error) {
@@ -599,5 +750,128 @@
             });
         }
     </script>
-</body>
+<script>
+(function () {
+  function initialiseStudyTrackerNavigation() {
+    const navButtons = Array.from(document.querySelectorAll('.nav-item[data-screen]'));
+    const sections = Array.from(document.querySelectorAll('main section[data-screen], .container > section[data-screen]'));
+    const groups = {};
+    sections.forEach(section => {
+      const name = section.dataset.screen;
+      if (!groups[name]) groups[name] = [];
+      groups[name].push(section);
+    });
+
+    const labels = {
+      home: ['Dashboard', 'Focus Timer'],
+      planner: ['Daily Timetable', 'Smart Study Plan'],
+      tasks: ['My Subjects', 'Add Task', 'Active Tasks', 'Completed Tasks'],
+      progress: ['Achievements', 'Weekly Analytics', 'Subject Tracking', 'Insights'],
+      profile: ['My Profile', 'Appearance']
+    };
+    const bars = {};
+    const profile = document.getElementById('profileSection');
+
+    Object.keys(groups).forEach(name => {
+      const bar = document.createElement('div');
+      bar.className = 'partition-subnav';
+      bar.id = name + 'Subnav';
+      const tabs = document.createElement('div');
+      tabs.className = 'partition-subnav-tabs';
+      const indexes = name === 'planner' ? [0, 2] : groups[name].map((_, i) => i);
+
+      indexes.forEach((panelIndex, tabIndex) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'partition-tab';
+        button.textContent = (labels[name] || [])[tabIndex] || `Section ${tabIndex + 1}`;
+        button.addEventListener('click', () => showPanel(name, panelIndex));
+        tabs.appendChild(button);
+      });
+      bar.appendChild(tabs);
+
+      if (name === 'planner') {
+        const calendar = document.createElement('button');
+        calendar.type = 'button';
+        calendar.className = 'partition-calendar-icon';
+        calendar.textContent = '▦';
+        calendar.title = 'Open study calendar';
+        calendar.setAttribute('aria-label', 'Open study calendar');
+        calendar.addEventListener('click', () => showPanel('planner', 1));
+        bar.appendChild(calendar);
+      }
+
+      groups[name][0].parentNode.insertBefore(bar, groups[name][0]);
+      bars[name] = bar;
+    });
+
+    function showPanel(name, index) {
+      if (!groups[name]) return;
+      groups[name].forEach((section, i) => { section.hidden = i !== index; });
+      const bar = bars[name];
+      if (bar) {
+        const selectedTab = name === 'planner' ? (index === 0 ? 0 : 1) : index;
+        Array.from(bar.querySelectorAll('.partition-tab')).forEach((tab, i) => {
+          tab.classList.toggle('active', i === selectedTab);
+        });
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showScreen(name) {
+      Object.keys(groups).forEach(group => {
+        groups[group].forEach(section => { section.hidden = group !== name; });
+        if (bars[group]) bars[group].hidden = group !== name;
+      });
+      navButtons.forEach(button => {
+        const active = button.dataset.screen === name;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-current', active ? 'page' : 'false');
+      });
+      showPanel(name, 0);
+    }
+
+    navButtons.forEach(button => {
+      button.addEventListener('click', () => showScreen(button.dataset.screen));
+    });
+
+    const moreButton = document.getElementById('profileMoreButton');
+    const moreMenu = document.getElementById('profileMoreMenu');
+    if (moreButton && moreMenu) {
+      moreButton.addEventListener('click', () => {
+        moreMenu.hidden = !moreMenu.hidden;
+        moreButton.setAttribute('aria-expanded', String(!moreMenu.hidden));
+      });
+      document.addEventListener('click', event => {
+        if (!event.target.closest('.profile-menu-wrap')) {
+          moreMenu.hidden = true;
+          moreButton.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    // Keep the profile's Edit Name action connected to the existing name modal.
+    const editNameButton = document.getElementById('editStudentNameButton');
+    if (editNameButton) {
+      editNameButton.addEventListener('click', () => {
+        const modal = document.getElementById('studentNameModal');
+        const input = document.getElementById('studentNameInput');
+        const cancel = document.getElementById('cancelStudentNameButton');
+        if (modal) modal.hidden = false;
+        if (cancel) cancel.hidden = false;
+        if (input) input.focus();
+        if (moreMenu) moreMenu.hidden = true;
+      });
+    }
+
+    showScreen('home');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initialiseStudyTrackerNavigation, { once: true });
+  } else {
+    initialiseStudyTrackerNavigation();
+  }
+})();
+</script></body>
 </html>
