@@ -1272,3 +1272,150 @@ input, select, textarea, button {
         max-width: calc(100vw - 24px) !important;
     }
 }
+
+/* ==========================================
+   MOBILE RESPONSIVE FIX - STUDY TASK TRACKER
+   ========================================== */
+
+@media screen and (max-width: 600px) {
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  .container {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 12px !important;
+    margin: 0 auto !important;
+  }
+
+  /* Study buddy box */
+  .study-companion {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    padding: 14px !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    overflow: hidden !important;
+  }
+
+  .companion-main {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 7px !important;
+  }
+
+  .companion-main span,
+  .companion-main strong {
+    max-width: 100% !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+  }
+
+  #companionDetail {
+    line-height: 1.5 !important;
+  }
+
+  /* Countdown moves below the study details */
+  .companion-countdown-wrap {
+    position: static !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    border-left: none !important;
+    border-top: 1px solid rgba(255,255,255,.2) !important;
+    padding: 10px 0 0 !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+
+  #companionCountdown {
+    white-space: nowrap !important;
+  }
+
+  /* Pet stays inside the buddy box */
+  .companion-floor {
+    max-width: 100% !important;
+  }
+
+  .companion-walker {
+    max-width: 65px !important;
+  }
+
+  /* Dashboard goal controls */
+  .goal-control {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    gap: 8px !important;
+  }
+
+  .goal-control label {
+    width: 100% !important;
+  }
+
+  .goal-control input {
+    flex: 1 1 100px !important;
+    min-width: 0 !important;
+    width: auto !important;
+  }
+
+  .goal-control button {
+    flex: 0 0 auto !important;
+  }
+
+  /* Dashboard cards */
+  .dashboard-cards,
+  .analytics-cards,
+  .achievement-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .stat-card,
+  .analytics-card,
+  .achievement-card {
+    min-width: 0 !important;
+    padding: 12px !important;
+  }
+
+  /* General forms */
+  input,
+  select,
+  textarea {
+    max-width: 100% !important;
+  }
+
+  /* Navigation */
+  .bottom-nav {
+    max-width: calc(100% - 20px) !important;
+  }
+}
+
+/* Extra-small phones */
+@media screen and (max-width: 380px) {
+  .dashboard-cards,
+  .analytics-cards,
+  .achievement-stats {
+    grid-template-columns: 1fr !important;
+  }
+
+  .study-companion {
+    padding: 11px !important;
+  }
+
+  .companion-countdown-wrap {
+    flex-wrap: wrap !important;
+  }
+}
